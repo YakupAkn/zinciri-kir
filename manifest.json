@@ -1,0 +1,17 @@
+{
+  "name": "Zinciri Kırma",
+  "short_name": "ZinciriKır",
+  "description": "Bağımlılıklarından kurtul ve iradeni güçlendir.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "logo.jpg",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
