@@ -1,7 +1,6 @@
 // --- AYARLAR VE SABİTLER ---
 const languages = ['tr', 'en', 'ku', 'sa', 'pt', 'kr', 'jp', 'it', 'ir', 'in', 'fr', 'cn', 'de', 'es'];
-const TARGET_DAYS = 28; // Hedef (Çemberin tamamı)
-
+const TARGET_DAYS = 28;
 
 const quotes = [
     "Şu an beynin seni kandırıyor. Bu sadece geçici bir kimyasal fırtına, birazdan dinecek.",
@@ -19,12 +18,51 @@ let startDate = null;
 let isCountDown = false;
 
 document.addEventListener('DOMContentLoaded', () => {
-    loadLanguage('tr'); 
+    // Load saved language or default to browser language or Turkish
+    const savedLang = localStorage.getItem('zinciriKir_lang') || (navigator.language ? navigator.language.slice(0, 2) : 'tr') || 'tr';
+    loadLanguage(savedLang);
+
+    // Initialize theme from localStorage (light/dark)
+    initTheme();
+
+    // If already started, show counter
     if (localStorage.getItem('zinciriKir_startDate')) {
         renderCounter();
     }
 });
 
+// THEME: apply and persist
+function applyTheme(theme) {
+    const htmlEl = document.documentElement;
+    const checkbox = document.getElementById('themeToggle');
+
+    if (theme === 'dark') {
+        htmlEl.classList.add('dark');
+        if (checkbox) checkbox.checked = true;
+        localStorage.setItem('zinciriKir_theme', 'dark');
+    } else {
+        htmlEl.classList.remove('dark');
+        if (checkbox) checkbox.checked = false;
+        localStorage.setItem('zinciriKir_theme', 'light');
+    }
+}
+
+function toggleTheme(checkbox) {
+    applyTheme(checkbox && checkbox.checked ? 'dark' : 'light');
+}
+
+function initTheme() {
+    const saved = localStorage.getItem('zinciriKir_theme');
+    if (saved) {
+        applyTheme(saved);
+    } else {
+        // prefer user's OS preference if available
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(prefersDark ? 'dark' : 'light');
+    }
+}
+
+// LANG: load and persist selection, also support settings select id
 async function loadLanguage(langCode) {
     try {
         const response = await fetch(`./lang/${langCode}.json`);
@@ -34,8 +72,14 @@ async function loadLanguage(langCode) {
         }
         const translations = await response.json();
         window.translations = translations;
-        const selectBox = document.getElementById('languageSelect');
-        if (selectBox) selectBox.value = langCode;
+        // persist choice
+        localStorage.setItem('zinciriKir_lang', langCode);
+        // update selects if present
+        const settingsSelect = document.getElementById('settingsLangSelect');
+        if (settingsSelect) settingsSelect.value = langCode;
+        const otherSelect = document.getElementById('languageSelect');
+        if (otherSelect) otherSelect.value = langCode;
+
         document.querySelectorAll('[data-i18n]').forEach(element => {
             const key = element.getAttribute('data-i18n');
             if (translations[key]) {
@@ -46,6 +90,11 @@ async function loadLanguage(langCode) {
             const key = element.getAttribute('data-i18n-title');
             if (translations[key]) element.title = translations[key];
         });
+
+        // Update static attributes like download button title
+        const downloadBtn = document.getElementById('downloadBtn');
+        if (downloadBtn && translations['download_button_title']) downloadBtn.title = translations['download_button_title'];
+
     } catch (error) {
         console.error("Dil yükleme hatası:", error);
     }
@@ -56,7 +105,7 @@ function verileriKaydet() {
     if (!radioBtn) {
         alert((window.translations && window.translations['alert_select_reason']) || "Lütfen bir neden seçin.");
         return;
-    
+
     }
     const izinDurumu = document.getElementById('izinCheckbox').checked;
     localStorage.setItem('zinciriKir_anonimIzin', izinDurumu);
@@ -67,6 +116,7 @@ function verileriKaydet() {
     renderCounter();
 }
 
+let updateInterval = null;
 function renderCounter() {
     const savedDate = localStorage.getItem('zinciriKir_startDate');
     if (!savedDate) return;
@@ -74,31 +124,55 @@ function renderCounter() {
     const counterScreen = document.getElementById('counterScreen');
     if (setupCard) setupCard.classList.add('hidden');
     if (counterScreen) counterScreen.classList.remove('hidden');
+
+    // Eğer daha önce bir interval varsa temizle (çifte çalışmayı engelle)
+    if (updateInterval) clearInterval(updateInterval);
     updateDisplay();
-    setInterval(updateDisplay, 1000); 
+    updateInterval = setInterval(updateDisplay, 1000);
 }
+
 
 function updateDisplay() {
     const now = new Date().getTime();
-    const start = parseInt(localStorage.getItem('zinciriKir_startDate'));
+    const startStr = localStorage.getItem('zinciriKir_startDate');
+
+    // Veri yoksa veya hatalıysa çalışmayı durdur
+    if (!startStr) return;
+
+    const start = parseInt(startStr);
     const diffInMs = now - start;
     const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+
     const mainCounter = document.getElementById('mainCounter');
     const counterLabel = document.getElementById('counterLabel');
     const title = document.getElementById('activeAddictionTitle');
-        if (title) title.innerText = localStorage.getItem('zinciriKir_addiction') || (window.translations && window.translations['activeAddictionTitle']) || 'Bağımlılık';
-    if (isCountDown) {
-        const remaining = TARGET_DAYS - diffInDays;
-        mainCounter.innerText = remaining > 0 ? remaining : 0;
-        if (counterLabel) counterLabel.innerText = (window.translations && window.translations['counter_remaining']) || 'HEDEFE KALAN';
-    } else {
-        mainCounter.innerText = diffInDays;
-        if (counterLabel) counterLabel.innerText = (window.translations && window.translations['counter_days']) || 'GÜN OLDU';
+    const t = window.translations || {};
+
+    // Başlık Güncelleme
+    if (title) {
+        title.innerText = localStorage.getItem('zinciriKir_addiction') || t['activeAddictionTitle'] || 'Bağımlılık';
     }
+
+    // Sayaç Rakamı Güncelleme
+    if (mainCounter) {
+        if (isCountDown) {
+            const remaining = TARGET_DAYS - diffInDays;
+            mainCounter.innerText = remaining > 0 ? remaining : 0;
+            if (counterLabel) counterLabel.innerText = t['counter_remaining'] || 'HEDEFE KALAN';
+        } else {
+            mainCounter.innerText = diffInDays;
+            if (counterLabel) counterLabel.innerText = t['counter_days'] || 'GÜN OLDU';
+        }
+    }
+
+    // İlerleme Dairesi
     updateProgressCircle(diffInDays);
+
+    // Bitiş Kontrolü
     if (diffInDays >= TARGET_DAYS) {
+        // Interval'i burada durdurmak çakışmaları önler
+        if (updateInterval) clearInterval(updateInterval);
         showCelebration();
-        basariyiKureselKaydet();
     }
 }
 
@@ -138,14 +212,14 @@ function acilDurum() {
         instruction.innerText = (window.translations && window.translations['breath_in']) || "NEFES AL";
         instruction.style.transform = "scale(1.2)";
         if (navigator.vibrate) {
-            navigator.vibrate([100, 200, 100, 200, 100]); 
+            navigator.vibrate([100, 200, 100, 200, 100]);
         }
         setTimeout(() => {
             if (!modal.classList.contains('hidden')) {
                 instruction.innerText = (window.translations && window.translations['breath_out']) || "NEFES VER";
                 instruction.style.transform = "scale(1.0)";
                 if (navigator.vibrate) {
-                    navigator.vibrate(1000); 
+                    navigator.vibrate(1000);
                 }
             }
         }, 4000);
@@ -164,7 +238,7 @@ function pesEt() {
     const t = window.translations || {};
     const confirmMsg = t['confirm_giveup'] || "Gerçekten pes mi ediyorsun? Tüm emeklerin silinecek.";
     if (confirm(confirmMsg)) {
-                const start = parseInt(localStorage.getItem('zinciriKir_startDate'));
+        const start = parseInt(localStorage.getItem('zinciriKir_startDate'));
         const daysLost = Math.floor((new Date().getTime() - start) / (1000 * 60 * 60 * 24)) || 0;
         const shameTitle = t['shame_title'] || 'ELVEDA.';
         const shameSub = t['shame_sub'] || 'Az önce her şeyi yıktın.';
@@ -213,7 +287,7 @@ function pesEt() {
         document.body.appendChild(shameOverlay);
         document.body.style.overflow = 'hidden';
         if (navigator.vibrate) {
-            navigator.vibrate([500, 200, 500, 200, 1000]); 
+            navigator.vibrate([500, 200, 500, 200, 1000]);
         }
     }
 }
@@ -221,6 +295,7 @@ function pesEt() {
 function sifirlaVeYenile() {
     localStorage.removeItem('zinciriKir_startDate');
     localStorage.removeItem('zinciriKir_addiction');
+    localStorage.removeItem('zinciriKir_gonderildi');
     location.reload();
 }
 // Uygulamayı geliştirmek için kullanabiliceğim tuş kombinasyonu
@@ -231,6 +306,7 @@ document.addEventListener('keydown', (e) => {
         console.warn("Geliştirici mod: Tüm veriler siliniyor...");
         localStorage.removeItem('zinciriKir_startDate');
         localStorage.removeItem('zinciriKir_addiction');
+        localStorage.removeItem('zinciriKir_gonderildi');
         alert((window.translations && window.translations['alert_dev_reset']) || "Sistem Sıfırlandı (Dev Mode)");
         location.reload();
     }
@@ -304,53 +380,6 @@ document.addEventListener('click', (e) => {
 
 window.addEventListener('offline', showOfflineToast);
 
-
-function showCelebration() {
-    const mainScreen = document.getElementById('counterScreen');
-    if (!mainScreen) return;
-
-    mainScreen.innerHTML = `
-        <div class="flex flex-col items-center justify-center min-h-[60vh] text-center p-6 animate-fade-in">
-            <div class="text-6xl mb-6">🏆</div>
-            <h1 class="text-4xl font-black text-white mb-4 tracking-tight">ZİNCİRİ KIRMADIN!</h1>
-            <p class="text-indigo-200 text-lg mb-8 leading-relaxed">
-                Tam 28 gün boyunca iradene sahip çıktın. <br> Artık daha güçlü birisin.
-            </p>
-            <div class="flex flex-col gap-4 w-full max-w-xs">
-                <button onclick="handleDownload()" class="bg-indigo-500 text-white font-bold py-4 rounded-2xl shadow-lg hover:bg-indigo-400 transition">
-                    Başarı Sertifikasını İndir
-                </button>
-                <button onclick="sifirlaVeYenile()" class="bg-white/10 text-white py-3 rounded-2xl hover:bg-white/20 transition text-sm">
-                    Yeni Bir Hedef Başlat
-                </button>
-            </div>
-        </div>
-    `;
-
-}
-
-function baslangicKaydet() {
-    const izinVerildi = document.getElementById('izinCheckbox').checked;
-    localStorage.setItem('zinciriKir_anonimIzin', izinVerildi);
-}
-
-async function basariyiKureselKaydet() {
-    if (localStorage.getItem('zinciriKir_gonderildi')) return;
-    const izinDurumu = localStorage.getItem('zinciriKir_anonimIzin') === 'true';
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxMvkCcUsmhyWqo-o5FYPuPZuPdEPInjD9FubThBGTj0d0CpXx_bDioWvg1aytcAcsJ/exec"; 
-    if (izinDurumu && navigator.onLine) {
-        try {
-            const response = await fetch(GOOGLE_SCRIPT_URL + "?action=up");
-            const data = await response.json();
-            console.log("+1 olarak kaydedildi.");
-            console.log("Toplam Başaran Sayısı: " + data.count);
-            localStorage.setItem('zinciriKir_gonderildi', 'true');
-        } catch (error) {
-            console.error("Bağlantı hatası:", error);
-        }
-    }
-}
-
 function renderCalendar() {
     const grid = document.getElementById('calendarGrid');
     const modal = document.getElementById('calendarModal');
@@ -368,7 +397,7 @@ function renderCalendar() {
     const startDate = new Date(startDateMs);
     const struggles = JSON.parse(localStorage.getItem('zinciriKir_struggles') || '[]');
     const now = new Date();
-    
+
     // Bugünün kaçıncı gün olduğunu hesapla
     const diffInMs = now - startDate;
     const currentDayIndex = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
@@ -380,26 +409,26 @@ function renderCalendar() {
         const dayDateStr = dayDate.toDateString();
         const isPast = i < currentDayIndex;
         const isToday = i === currentDayIndex;
-        
+
         let cellClass = "aspect-square rounded-xl flex flex-col items-center justify-center text-sm font-bold transition-all border-2 ";
-        let content = `<span class="text-xs opacity-50">G${i+1}</span>`;
+        let content = `<span class="text-xs opacity-50">G${i + 1}</span>`;
 
         // --- RENKLENDİRME MANTIĞI ---
 
         // 1. BAŞLANGIÇ GÜNÜ (Bayrak)
         if (i === 0) {
             cellClass += "bg-indigo-100 border-indigo-200 text-indigo-700";
-            content = "🏁"; 
+            content = "🏁";
         }
         // 2. BİTİŞ GÜNÜ (Kupa/Bayrak)
         else if (i === TARGET_DAYS - 1) {
-             // Eğer bitişe ulaşıldıysa parlak yap, yoksa soluk
+            // Eğer bitişe ulaşıldıysa parlak yap, yoksa soluk
             if (isPast || isToday) {
-                 cellClass += "bg-gradient-to-br from-yellow-100 to-orange-100 border-orange-300 text-orange-600 shadow-md";
-                 content = "🏆";
+                cellClass += "bg-gradient-to-br from-yellow-100 to-orange-100 border-orange-300 text-orange-600 shadow-md";
+                content = "🏆";
             } else {
-                 cellClass += "bg-gray-50 border-gray-100 text-gray-300";
-                 content = "🏁";
+                cellClass += "bg-gray-50 border-gray-100 text-gray-300";
+                content = "🏁";
             }
         }
         // 3. ZORLANILAN GÜNLER (Sarı - Yapamıyorum denilen günler)
@@ -429,4 +458,167 @@ function renderCalendar() {
         cell.innerHTML = content;
         grid.appendChild(cell);
     }
+}
+
+
+async function showCelebration() {
+    const highestId = window.setTimeout(() => {
+        for (let i = highestId; i >= 0; i--) window.clearInterval(i);
+    }, 0);
+
+    const startDateMs = parseInt(localStorage.getItem('zinciriKir_startDate'));
+    const struggles = JSON.parse(localStorage.getItem('zinciriKir_struggles') || '[]');
+    const addiction = localStorage.getItem('zinciriKir_addiction') || 'Bağımlılık';
+    
+    // BAŞLANGIÇTAKİ İZNİ KONTROL ET
+    const preConsent = localStorage.getItem('zinciriKir_anonimIzin') === 'true';
+    
+    const startDate = new Date(startDateMs).toLocaleDateString('tr-TR');
+    const struggleCount = struggles.length;
+
+    // Dinamik İçerik: İzin durumuna göre mesaj veya yükleme ekranı
+    let statusMessageHTML = '';
+    if (preConsent) {
+        statusMessageHTML = `
+            <div id="globalStatus" class="bg-gray-800/80 p-6 rounded-3xl border border-gray-700 mb-6 w-full animate-pulse">
+                <p class="text-yellow-400 font-bold text-lg">⏳ Küresel zafer işleniyor...</p>
+                <p class="text-gray-400 text-xs mt-2">Başlangıçta verdiğin söz üzerine isimsiz olarak kaydediliyorsun.</p>
+            </div>
+        `;
+    } else {
+        statusMessageHTML = `
+            <div class="bg-gray-800/80 p-6 rounded-3xl border border-gray-700 mb-6 w-full">
+                <p class="text-gray-300 font-medium">Bu zafer senin kişisel sırrın.</p>
+                <p class="text-gray-500 text-xs mt-2">Gizlilik tercihine saygı duyuldu.</p>
+            </div>
+        `;
+    }
+
+    const wrapHTML = `
+    <div id="wrappedOverlay" class="fixed inset-0 z-[100] bg-black text-white overflow-y-auto snap-y snap-mandatory scroll-smooth font-sans">
+        
+        <section onclick="scrollToNext(1)" class="snap-section h-screen w-full flex flex-col items-center justify-center p-6 text-center bg-indigo-900 cursor-pointer">
+            <h1 class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-yellow-500 mb-4 uppercase">Başardın!</h1>
+            <p class="text-xl text-indigo-200">28 Günlük Yolculuğun Özeti</p>
+            <p class="mt-20 text-xs opacity-40 animate-bounce uppercase tracking-widest">Devam etmek için dokun</p>
+        </section>
+
+        <section id="scene-1" onclick="scrollToNext(2)" class="snap-section h-screen w-full flex flex-col items-center justify-center p-6 text-center bg-gray-900 cursor-pointer">
+            <h2 class="text-2xl font-bold mb-8 text-blue-400">${addiction} Maceran Bitti.</h2>
+            <div class="grid grid-cols-1 gap-6 w-full max-w-sm">
+                <div class="bg-gray-800 p-8 rounded-3xl border border-gray-700">
+                    <div class="text-6xl font-black text-white mb-2">${struggleCount}</div>
+                    <div class="text-gray-400 text-sm uppercase">Kez "Yapamıyorum" Dedin</div>
+                </div>
+                <div class="bg-gray-800 p-6 rounded-3xl border border-gray-700">
+                    <div class="text-xl font-bold text-green-400 mb-1">${startDate}</div>
+                    <div class="text-gray-400 text-xs uppercase tracking-tighter">Sözünü Tuttuğun O Gün</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="scene-2" class="snap-section h-screen w-full flex flex-col items-center justify-center p-6 text-center bg-black">
+            <div class="z-10 w-full max-w-md flex flex-col items-center">
+                <h2 class="text-4xl font-bold text-white mb-6">İzini Bırak</h2>
+                
+                ${statusMessageHTML}
+
+                <button onclick="sifirlaVeYenile()" class="w-full bg-indigo-600 text-white font-black py-4 rounded-xl shadow-[0_0_20px_rgba(79,70,229,0.5)] active:scale-95 transition-transform hover:bg-indigo-500">
+                    YENİ BİR BAŞLANGIÇ YAP
+                </button>
+            </div>
+        </section>
+    </div>
+    `;
+
+    document.body.insertAdjacentHTML('beforeend', wrapHTML);
+    document.body.style.overflow = 'hidden';
+
+    // OTOMATİK API ÇAĞRISI (Eğer izin varsa)
+    if (preConsent && !localStorage.getItem('zinciriKir_gonderildi')) {
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxMvkCcUsmhyWqo-o5FYPuPZuPdEPInjD9FubThBGTj0d0CpXx_bDioWvg1aytcAcsJ/exec";
+        try {
+            const response = await fetch(GOOGLE_SCRIPT_URL + "?action=up");
+            const data = await response.json();
+            
+            // Başarılı olursa UI'ı güncelle
+            const statusEl = document.getElementById('globalStatus');
+            if (statusEl) {
+                statusEl.classList.remove('animate-pulse');
+                statusEl.innerHTML = `
+                    <div class="text-5xl font-black text-green-500 mb-2">${data.count}</div>
+                    <p class="text-white font-bold uppercase tracking-widest text-xs">KİŞİ ZİNCİRİ KIRDI</p>
+                    <p class="text-green-200/50 text-[10px] mt-2">Sen de artık onlardan birisin.</p>
+                `;
+                localStorage.setItem('zinciriKir_gonderildi', 'true');
+            }
+        } catch (error) {
+            console.error("API Hatası:", error);
+            const statusEl = document.getElementById('globalStatus');
+            if (statusEl) {
+                statusEl.classList.remove('animate-pulse');
+                statusEl.innerHTML = `<p class="text-red-400 text-sm">Bağlantı hatası oluştu, ancak kalbimizde şampiyonsun.</p>`;
+            }
+        }
+    }
+}
+
+function scrollToNext(sceneIndex) {
+    const overlay = document.getElementById('wrappedOverlay');
+    const sections = overlay.querySelectorAll('section');
+    if (sections[sceneIndex]) {
+        sections[sceneIndex].scrollIntoView({ behavior: 'smooth' });
+    }
+}
+
+function verileriYedekle() {
+    const data = {
+        startDate: localStorage.getItem('zinciriKir_startDate'),
+        addiction: localStorage.getItem('zinciriKir_addiction'),
+        struggles: localStorage.getItem('zinciriKir_struggles'),
+        theme: localStorage.getItem('zinciriKir_theme'),
+        lang: localStorage.getItem('zinciriKir_lang'),
+        anonimIzin: localStorage.getItem('zinciriKir_anonimIzin') // İzni de yedekle
+    };
+
+    // Eğer veri yoksa uyarı ver
+    if (!data.startDate) {
+        alert("Henüz yedeklenecek bir veri yok.");
+        return;
+    }
+
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data));
+    const downloadAnchorNode = document.createElement('a');
+    downloadAnchorNode.setAttribute("href", dataStr);
+    downloadAnchorNode.setAttribute("download", "zinciri_kir_yedek_" + new Date().toISOString().slice(0, 10) + ".json");
+    document.body.appendChild(downloadAnchorNode);
+    downloadAnchorNode.click();
+    downloadAnchorNode.remove();
+}
+
+function yedegiYukle(input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        try {
+            const data = JSON.parse(e.target.result);
+
+            // Verileri LocalStorage'a geri yükle
+            if (data.startDate) localStorage.setItem('zinciriKir_startDate', data.startDate);
+            if (data.addiction) localStorage.setItem('zinciriKir_addiction', data.addiction);
+            if (data.struggles) localStorage.setItem('zinciriKir_struggles', data.struggles);
+            if (data.theme) localStorage.setItem('zinciriKir_theme', data.theme);
+            if (data.lang) localStorage.setItem('zinciriKir_lang', data.lang);
+            if (data.anonimIzin) localStorage.setItem('zinciriKir_anonimIzin', data.anonimIzin);
+
+            alert("Yedek başarıyla yüklendi! Sayfa yenileniyor...");
+            location.reload();
+        } catch (err) {
+            alert("Hatalı veya bozuk yedek dosyası.");
+            console.error(err);
+        }
+    };
+    reader.readAsText(file);
 }

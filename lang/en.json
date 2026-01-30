@@ -46,5 +46,22 @@
   "calendar_legend_clean": "Clean",
   "calendar_legend_struggled": "Struggled",
   "calendar_legend_goal": "Goal",
-  "close_button": "Close"
-}  
+  "close_button": "Close",
+  "offline_error": "Check your internet connection.",
+  "wrapped_title": "YOU DID IT!",
+  "wrapped_subtitle": "Summary of your 28-day journey",
+  "wrapped_tap_hint": "Tap to continue",
+  "wrapped_stat_title": "{addiction} journey complete.",
+  "wrapped_struggle_text": "Times you said \"I CAN'T\"",
+  "wrapped_date_text": "The day you kept your word",
+  "wrapped_global_title": "Leave your mark",
+  "wrapped_global_desc_consent": "You asked to be counted, shall we add you as +1?",
+  "wrapped_global_desc_no_consent": "You wanted to stay anonymous, but this victory is worth sharing. Add you?",
+  "wrapped_global_yes": "YES, ADD ME",
+  "wrapped_global_no": "NO, KEEP ME PRIVATE",
+  "wrapped_back_home": "Back to Start",
+  "settings_title": "Settings",
+  "settings_lang": "LANGUAGE",
+  "settings_dark_title": "Dark Theme",
+  "settings_dark_desc": "Reduce eye strain"
+} 

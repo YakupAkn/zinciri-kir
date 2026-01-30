@@ -46,5 +46,22 @@
   "calendar_legend_clean": "クリーン",
   "calendar_legend_struggled": "苦戦した",
   "calendar_legend_goal": "目標",
-  "close_button": "閉じる"
-}  
+  "close_button": "閉じる",
+  "offline_error": "インターネット接続を確認してください。",
+  "wrapped_title": "やった！",
+  "wrapped_subtitle": "28日間の旅のまとめ",
+  "wrapped_tap_hint": "続行するにはタップ",
+  "wrapped_stat_title": "{addiction} の旅が完了しました。",
+  "wrapped_struggle_text": "「できない」と言った回数",
+  "wrapped_date_text": "あなたが約束を守った日",
+  "wrapped_global_title": "痕跡を残す",
+  "wrapped_global_desc_consent": "カウントして欲しいと言いましたね、+1 として追加しますか？",
+  "wrapped_global_desc_no_consent": "匿名を希望していましたが、この勝利は共有に値します。追加しますか？",
+  "wrapped_global_yes": "はい、追加して",
+  "wrapped_global_no": "いいえ、非公開にして",
+  "wrapped_back_home": "開始に戻る",
+  "settings_title": "設定",
+  "settings_lang": "言語",
+  "settings_dark_title": "ダークテーマ",
+  "settings_dark_desc": "目の疲れを軽減"
+} 

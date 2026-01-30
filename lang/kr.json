@@ -46,5 +46,22 @@
   "calendar_legend_clean": "깨끗함",
   "calendar_legend_struggled": "힘들었음",
   "calendar_legend_goal": "목표",
-  "close_button": "닫기"
-}  
+  "close_button": "닫기",
+  "offline_error": "인터넷 연결을 확인하세요.",
+  "wrapped_title": "해냈어요!",
+  "wrapped_subtitle": "28일 여정 요약",
+  "wrapped_tap_hint": "계속하려면 탭하세요",
+  "wrapped_stat_title": "{addiction} 여정 완료.",
+  "wrapped_struggle_text": ""할 수 없어"라고 말한 횟수",
+  "wrapped_date_text": "약속을 지킨 날",
+  "wrapped_global_title": "흔적 남기기",
+  "wrapped_global_desc_consent": "카운트하자고 했죠, +1로 추가할까요?",
+  "wrapped_global_desc_no_consent": "익명으로 남기고 싶었지만, 이 승리는 공유할 가치가 있습니다. 추가할까요?",
+  "wrapped_global_yes": "예, 추가해주세요",
+  "wrapped_global_no": "아니요, 비공개로 유지",
+  "wrapped_back_home": "시작으로 돌아가기",
+  "settings_title": "설정",
+  "settings_lang": "언어",
+  "settings_dark_title": "다크 모드",
+  "settings_dark_desc": "눈의 피로 감소"
+} 

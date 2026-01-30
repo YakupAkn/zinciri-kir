@@ -46,5 +46,22 @@
   "calendar_legend_clean": "Limpo",
   "calendar_legend_struggled": "Tive dificuldades",
   "calendar_legend_goal": "Meta",
-  "close_button": "Fechar"
-}  
+  "close_button": "Fechar",
+  "offline_error": "Verifique sua conexão com a internet.",
+  "wrapped_title": "VOCÊ CONSEGUIU!",
+  "wrapped_subtitle": "Resumo da sua jornada de 28 dias",
+  "wrapped_tap_hint": "Toque para continuar",
+  "wrapped_stat_title": "{addiction} viagem concluída.",
+  "wrapped_struggle_text": "Vezes que você disse \"NÃO POSSO\"",
+  "wrapped_date_text": "O dia em que você cumpriu sua palavra",
+  "wrapped_global_title": "Deixe sua marca",
+  "wrapped_global_desc_consent": "Você pediu para ser contado, adicionamos você como +1?",
+  "wrapped_global_desc_no_consent": "Você queria permanecer anônimo, mas esta vitória merece ser compartilhada. Adicionar?",
+  "wrapped_global_yes": "SIM, ADICIONE-ME",
+  "wrapped_global_no": "NÃO, MANTENHA-ME PRIVADO",
+  "wrapped_back_home": "Voltar ao início",
+  "settings_title": "Configurações",
+  "settings_lang": "IDIOMA",
+  "settings_dark_title": "Tema Escuro",
+  "settings_dark_desc": "Reduzir o cansaço visual"
+} 

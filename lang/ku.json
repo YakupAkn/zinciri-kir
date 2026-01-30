@@ -46,5 +46,22 @@
   "calendar_legend_clean": "Paqij",
   "calendar_legend_struggled": "Zor bûm",
   "calendar_legend_goal": "Armanc",
-  "close_button": "Nêzîkkirin"
-}  
+  "close_button": "Nêzîkkirin",
+  "offline_error": "Ve girêdayîya weyî kontrol bike.",
+  "wrapped_title": "TE KIR!",
+  "wrapped_subtitle": "Kurtasîya rêyê 28-rojan",
+  "wrapped_tap_hint": "Bikirtîne bo berdewamkirin",
+  "wrapped_stat_title": "{addiction} rêya qediyayî.",
+  "wrapped_struggle_text": "Carek te got \"NABÎM\"",
+  "wrapped_date_text": "Rojek ku peymana xwe biçe",
+  "wrapped_global_title": "Nîşana xwe bihêlin",
+  "wrapped_global_desc_consent": "Tu xwestî hesab bî? Em tê zêde bikin?",
+  "wrapped_global_desc_no_consent": "Tu dixwestî bênav bimî, lê ev serkeftin parvekirinê xwestin dike. Zêde bikin?",
+  "wrapped_global_yes": "BELÊ, MIN ZÊDE KIN",
+  "wrapped_global_no": "NE, BIKAR NEVE",
+  "wrapped_back_home": "Vegere Serdest",
+  "settings_title": "Mîheng",
+  "settings_lang": "ZIMAN",
+  "settings_dark_title": "Tema Reş",
+  "settings_dark_desc": "Çavên xwe biparêze"
+}

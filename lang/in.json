@@ -46,5 +46,22 @@
   "calendar_legend_clean": "साफ",
   "calendar_legend_struggled": "संघर्ष किया",
   "calendar_legend_goal": "लक्ष्य",
-  "close_button": "बंद करें"
-}  
+  "close_button": "बंद करें",
+  "offline_error": "कृपया अपने इंटरनेट कनेक्शन की जाँच करें।",
+  "wrapped_title": "आपने कर दिखाया!",
+  "wrapped_subtitle": "28-दिन की यात्रा का सारांश",
+  "wrapped_tap_hint": "जारी रखने के लिए टैप करें",
+  "wrapped_stat_title": "{addiction} यात्रा पूरी।",
+  "wrapped_struggle_text": "कितनी बार आपने कहा \"मैं नहीं कर सकता\"",
+  "wrapped_date_text": "वह दिन जब आपने अपना वादा पूरा किया",
+  "wrapped_global_title": "अपना निशान छोड़ें",
+  "wrapped_global_desc_consent": "आपने गिना जाना चाहा था, क्या हम आपको +1 के रूप में जोड़ें?",
+  "wrapped_global_desc_no_consent": "आप गुमनाम रहना चाहते थे, लेकिन यह जीत साझा करने योग्य है। जोड़ें?",
+  "wrapped_global_yes": "हाँ, मुझे जोड़ें",
+  "wrapped_global_no": "नहीं, मुझे निजी रखें",
+  "wrapped_back_home": "शुरू पर वापस जाएँ",
+  "settings_title": "सेटिंग्स",
+  "settings_lang": "भाषा",
+  "settings_dark_title": "डार्क थीम",
+  "settings_dark_desc": "आंखों की थकान कम करें"
+} 

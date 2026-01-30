@@ -46,5 +46,22 @@
   "calendar_legend_clean": "Propre",
   "calendar_legend_struggled": "Difficile",
   "calendar_legend_goal": "Objectif",
-  "close_button": "Fermer"
-}  
+  "close_button": "Fermer",
+  "offline_error": "Vérifiez votre connexion Internet.",
+  "wrapped_title": "VOUS L'AVEZ FAIT !",
+  "wrapped_subtitle": "Résumé de votre parcours de 28 jours",
+  "wrapped_tap_hint": "Appuyez pour continuer",
+  "wrapped_stat_title": "{addiction} voyage terminé.",
+  "wrapped_struggle_text": "Nombre de fois où vous avez dit \"JE NE PEUX PAS\"",
+  "wrapped_date_text": "Le jour où vous avez tenu parole",
+  "wrapped_global_title": "Laissez votre marque",
+  "wrapped_global_desc_consent": "Vous avez demandé à être compté, on vous ajoute ?",
+  "wrapped_global_desc_no_consent": "Vous vouliez rester anonyme, mais cette victoire mérite d'être partagée. Ajouter ?",
+  "wrapped_global_yes": "OUI, AJOUTEZ-MOI",
+  "wrapped_global_no": "NON, GARDEZ-MOI PRIVÉ",
+  "wrapped_back_home": "Retour au début",
+  "settings_title": "Paramètres",
+  "settings_lang": "LANGUE",
+  "settings_dark_title": "Thème Sombre",
+  "settings_dark_desc": "Réduire la fatigue oculaire"
+} 

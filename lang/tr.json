@@ -46,5 +46,22 @@
   "calendar_legend_clean": "Temiz",
   "calendar_legend_struggled": "Zorlandım",
   "calendar_legend_goal": "Hedef",
-  "close_button": "Kapat"
-}  
+  "close_button": "Kapat",
+  "offline_error": "İnternet bağlantınızı kontrol edin.",
+  "wrapped_title": "BAŞARDIN!",
+  "wrapped_subtitle": "28 Günlük Yolculuğun Özeti",
+  "wrapped_tap_hint": "Devam etmek için dokun",
+  "wrapped_stat_title": "{addiction} Maceran Bitti.",
+  "wrapped_struggle_text": "Kez \"Yapamıyorum\" Dedin",
+  "wrapped_date_text": "Sözünü Tuttuğun O Gün",
+  "wrapped_global_title": "İzini Bırak",
+  "wrapped_global_desc_consent": "Yolun başında 'Beni de say' demiştin. Seni +1 olarak ekleyelim mi?",
+  "wrapped_global_desc_no_consent": "Gizli kalmasını istemiştin ama bu zafer paylaşılmaya değer. Ekleyelim mi?",
+  "wrapped_global_yes": "EVET, BENİ EKLE",
+  "wrapped_global_no": "HAYIR, GİZLİ KALSIN",
+  "wrapped_back_home": "Başa Dön",
+  "settings_title": "Ayarlar",
+  "settings_lang": "DİL / LANGUAGE",
+  "settings_dark_title": "Karanlık Tema",
+  "settings_dark_desc": "Gözlerini yorma"
+}

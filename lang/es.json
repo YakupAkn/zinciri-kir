@@ -46,5 +46,22 @@
   "calendar_legend_clean": "Limpio",
   "calendar_legend_struggled": "Me costó",
   "calendar_legend_goal": "Meta",
-  "close_button": "Cerrar"
-}  
+  "close_button": "Cerrar",
+  "offline_error": "Verifica tu conexión a Internet.",
+  "wrapped_title": "¡LO LOGRASTE!",
+  "wrapped_subtitle": "Resumen de tu viaje de 28 días",
+  "wrapped_tap_hint": "Toca para continuar",
+  "wrapped_stat_title": "{addiction} viaje completado.",
+  "wrapped_struggle_text": "Veces que dijiste \"NO PUEDO\"",
+  "wrapped_date_text": "El día que cumpliste tu palabra",
+  "wrapped_global_title": "Deja tu huella",
+  "wrapped_global_desc_consent": "Pediste ser contado, ¿te agregamos como +1?",
+  "wrapped_global_desc_no_consent": "Querías quedar anónimo, pero esta victoria merece compartirse. ¿Agregar?",
+  "wrapped_global_yes": "SÍ, AGRÉGAME",
+  "wrapped_global_no": "NO, MANTÉNME PRIVADO",
+  "wrapped_back_home": "Volver al inicio",
+  "settings_title": "Ajustes",
+  "settings_lang": "IDIOMA",
+  "settings_dark_title": "Tema Oscuro",
+  "settings_dark_desc": "Reducir la fatiga ocular"
+} 

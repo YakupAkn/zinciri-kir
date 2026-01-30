@@ -1,0 +1,116 @@
+🧪 Zinciri Kır - Geliştirici Test Komutları
+Bu dosya, uygulamanın farklı senaryolarını (başarı, başarısızlık, ilerleme) hızlıca test etmek için kullanılabilecek JavaScript komutlarını içerir. Nasıl Kullanılır: Tarayıcıda projeyi açın, F12 tuşuna basıp Console sekmesine gelin ve aşağıdaki kodları yapıştırıp Enter'a basın.
+
+1. 🧹 Sıfırlama (Her Şeye Baştan Başla)
+Verileri tamamen temizler ve uygulamayı "Setup" ekranına döndürür.
+
+JavaScript
+localStorage.clear();
+location.reload();
+2. ⏩ Zaman Yolculuğu (Gün Atlatma)
+Uygulamayı belirli bir gün sayısına ileri sarmak için kullanılır.
+
+Senaryo: 10. Güne Git
+
+JavaScript
+// 10 gün öncesine tarih atar
+localStorage.setItem('zinciriKir_startDate', Date.now() - (10 * 24 * 60 * 60 * 1000));
+localStorage.setItem('zinciriKir_addiction', 'Test Bağımlılığı');
+location.reload();
+Senaryo: 27. Güne Git (Bitişe 1 gün kala)
+
+JavaScript
+localStorage.setItem('zinciriKir_startDate', Date.now() - (27 * 24 * 60 * 60 * 1000));
+location.reload();
+3. ⚠️ "Zorlandım" Senaryosu (Panic Mode Kayıtları)
+Takvimde sarı uyarı işaretlerinin (⚠️) doğru çalışıp çalışmadığını test etmek için.
+
+Senaryo: Rastgele günlerde "Yapamıyorum" demiş gibi davran Bu kod, geçmiş 20 günün rastgele 5-6 gününü "zorlanılan gün" olarak işaretler.
+
+JavaScript
+const daysBack = 20;
+// Başlangıç tarihini 20 gün geriye al
+localStorage.setItem('zinciriKir_startDate', Date.now() - (daysBack * 86400000));
+localStorage.setItem('zinciriKir_addiction', 'Test');
+
+// Rastgele günler seç ve struggles dizisine ekle
+let struggles = [];
+for (let i = 0; i < daysBack; i++) {
+    // %30 ihtimalle o günü zorlanılan gün yap
+    if (Math.random() < 0.3) {
+        const date = new Date(Date.now() - (i * 86400000)).toDateString();
+        struggles.push(date);
+    }
+}
+localStorage.setItem('zinciriKir_struggles', JSON.stringify(struggles));
+location.reload();
+4. 🏆 Başarı (Wrapped) Ekranını Test Etme
+28 günün tamamlandığı ve kullanıcının istatistiklerini gördüğü ekranı tetikler.
+
+Yöntem 1: Tarihi Manipüle Ederek (Önerilen)
+
+JavaScript
+// 29 gün öncesine tarih atar, bu sayede sistem otomatik algılar
+localStorage.setItem('zinciriKir_startDate', Date.now() - (29 * 86400000));
+// Birkaç tane de zorlanma ekleyelim ki istatistik görünsün
+const fakeStruggles = [new Date().toDateString()]; 
+localStorage.setItem('zinciriKir_struggles', JSON.stringify(fakeStruggles));
+location.reload();
+Yöntem 2: Fonksiyonu Manuel Çağırarak (Anlık Görünüm) Veriyi değiştirmeden sadece tasarımı görmek için:
+
+JavaScript
+showCelebration();
+5. 💀 Pes Etme (Utanç) Ekranını Test Etme
+Kullanıcının pes ettiğinde çıkan kırmızı/siyah ekranı test eder.
+
+Yöntem 1: Fonksiyon ile (Onay kutusu çıkar)
+
+JavaScript
+pesEt();
+Yöntem 2: Onaysız Direkt Ekranı Bas (Tasarımcılar için) Onay popup'ı ile uğraşmadan direkt overlay'i ekrana basar.
+
+JavaScript
+// Bu kod pesEt fonksiyonunun içindeki UI render kısmını simüle eder
+const daysLost = 15; // Ekranda görünecek gün sayısı
+const t = window.translations || {}; 
+const overlay = document.createElement('div');
+overlay.id = 'shameOverlay';
+overlay.className = 'fixed inset-0 z-[100] bg-black overflow-y-auto snap-y snap-mandatory scroll-smooth';
+// İçeriği basitçe doldur (Tam kod script.js'den çekilir ama hızlı test için):
+overlay.innerHTML = `
+    <section class="h-screen w-full snap-start flex flex-col items-center justify-center bg-black text-center relative">
+        <h1 class="text-7xl font-black text-red-600 mb-4">ELVEDA.</h1>
+        <p class="text-gray-400">Kaydır ve gör...</p>
+    </section>
+    <section class="h-screen w-full snap-start flex flex-col items-center justify-center bg-neutral-900 text-center">
+        <div class="text-[12rem] font-black text-white">${daysLost}</div>
+        <p class="text-red-500 text-3xl font-bold">GÜN ÇÖPE GİTTİ</p>
+        <button onclick="location.reload()" class="mt-10 bg-white text-black px-8 py-4 rounded-full font-bold">Yeniden Başla</button>
+    </section>
+`;
+document.body.appendChild(overlay);
+6. 🌍 Dil Testi (Anlık Değişim)
+Sayfayı yenilemeden dil değişkenlerini kontrol etmek için.
+
+JavaScript
+// İngilizceye çevir
+loadLanguage('en').then(() => console.log("Dil İngilizce oldu"));
+
+// Kürtçeye çevir
+loadLanguage('ku').then(() => console.log("Dil Kürtçe oldu"));
+7. 🌓 Tema Testi
+Karanlık ve aydınlık mod arasında hızlı geçiş.
+
+JavaScript
+// Karanlık Mod
+toggleTheme({checked: true});
+
+// Aydınlık Mod
+toggleTheme({checked: false});
+8. 🆘 Panik Modu (Nefes Egzersizi) Testi
+Nefes alma animasyonunu ve titreşimi test etmek için.
+
+JavaScript
+acilDurum();
+💡 İpucu: Otomatik Geliştirici Kısayolu
+Script dosyanızda tanımlı olan gizli kısayolu hatırlayın: CTRL + SHIFT + Y kombinasyonuna basarsanız uygulama otomatik olarak kendini sıfırlar ve geliştirici modunda yeniden başlar.

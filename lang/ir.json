@@ -46,5 +46,22 @@
   "calendar_legend_clean": "پاک",
   "calendar_legend_struggled": "دچار مشکل شدم",
   "calendar_legend_goal": "هدف",
-  "close_button": "بستن"
-}  
+  "close_button": "بستن",
+  "offline_error": "ارتباط اینترنت خود را بررسی کنید.",
+  "wrapped_title": "آفرین!",
+  "wrapped_subtitle": "خلاصه سفر ۲۸ روزه شما",
+  "wrapped_tap_hint": "برای ادامه ضربه بزنید",
+  "wrapped_stat_title": "سفر {addiction} کامل شد.",
+  "wrapped_struggle_text": "تعداد دفعاتی که گفتید \"نمی‌توانم\"",
+  "wrapped_date_text": "روزی که به قول خود عمل کردید",
+  "wrapped_global_title": "اثر خود را بگذارید",
+  "wrapped_global_desc_consent": "شما خواستید شمارش شوید، می‌خواهیم شما را +1 اضافه کنیم؟",
+  "wrapped_global_desc_no_consent": "شما می‌خواستید ناشناس بمانید، اما این پیروزی ارزش اشتراک گذاری دارد. اضافه کنیم؟",
+  "wrapped_global_yes": "بله، من را اضافه کن",
+  "wrapped_global_no": "نه، من را خصوصی نگه دار",
+  "wrapped_back_home": "بازگشت به شروع",
+  "settings_title": "تنظیمات",
+  "settings_lang": "زبان",
+  "settings_dark_title": "حالت تاریک",
+  "settings_dark_desc": "کاهش خستگی چشم"
+} 

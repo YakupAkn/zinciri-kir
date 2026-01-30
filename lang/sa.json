@@ -46,5 +46,22 @@
   "calendar_legend_clean": "نظيف",
   "calendar_legend_struggled": "ناضلت",
   "calendar_legend_goal": "الهدف",
-  "close_button": "إغلاق"
-}  
+  "close_button": "إغلاق",
+  "offline_error": "تحقق من اتصال الإنترنت الخاص بك.",
+  "wrapped_title": "لقد فعلتها!",
+  "wrapped_subtitle": "ملخص رحلتك لمدة 28 يوماً",
+  "wrapped_tap_hint": "انقر للمتابعة",
+  "wrapped_stat_title": "انتهت رحلة {addiction}.",
+  "wrapped_struggle_text": "مرات قلت فيها \"لا أستطيع\"",
+  "wrapped_date_text": "اليوم الذي وفّيت فيه بوعدك",
+  "wrapped_global_title": "اترك بصمتك",
+  "wrapped_global_desc_consent": "طلبت أن تُحتسب، هل نضيفك كـ +1؟",
+  "wrapped_global_desc_no_consent": "أردت البقاء مجهولاً، لكن هذا النصر يستحق المشاركة. نضيفك؟",
+  "wrapped_global_yes": "نعم، أضفني",
+  "wrapped_global_no": "لا، اجعلني خاصًا",
+  "wrapped_back_home": "العودة إلى البداية",
+  "settings_title": "الإعدادات",
+  "settings_lang": "اللغة",
+  "settings_dark_title": "الوضع الداكن",
+  "settings_dark_desc": "تقليل إجهاد العين"
+} 

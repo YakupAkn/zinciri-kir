@@ -47,6 +47,24 @@
   "calendar_subtitle": "Jeder Tag ist ein Sieg.",
   "calendar_legend_clean": "Sauber",
   "calendar_legend_struggled": "Schwierigkeiten",
+
   "calendar_legend_goal": "Ziel",
-  "close_button": "Schließen"
-}  
+  "close_button": "Schließen",
+  "offline_error": "Bitte überprüfe deine Internetverbindung.",
+  "wrapped_title": "GESCHAFFT!",
+  "wrapped_subtitle": "Zusammenfassung deiner 28-tägigen Reise",
+  "wrapped_tap_hint": "Zum Fortfahren tippen",
+  "wrapped_stat_title": "{addiction} Reise beendet.",
+  "wrapped_struggle_text": "Mal du 'ICH KANN NICHT' gesagt hast",
+  "wrapped_date_text": "Der Tag, an dem du dein Wort gehalten hast",
+  "wrapped_global_title": "Hinterlasse deine Spur",
+  "wrapped_global_desc_consent": "Du wolltest gezählt werden, sollen wir dich als +1 hinzufügen?",
+  "wrapped_global_desc_no_consent": "Du wolltest anonym bleiben, aber dieser Sieg ist teilenswert. Hinzufügen?",
+  "wrapped_global_yes": "JA, FÜGE MICH HINZU",
+  "wrapped_global_no": "NEIN, HALTE MICH PRIVAT",
+  "wrapped_back_home": "Zurück zum Start",
+  "settings_title": "Einstellungen",
+  "settings_lang": "SPRACHE",
+  "settings_dark_title": "Dunkles Thema",
+  "settings_dark_desc": "Augen schonen"
+} 

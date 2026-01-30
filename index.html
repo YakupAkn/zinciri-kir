@@ -7,6 +7,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#4f46e5">
+    <meta name="description" content="28 Günde yeni bir hayata başla. Bağımlılıklarından kurtul, zincirlerini kır.">
+    <meta property="og:title" content="Zinciri Kır - Bağımlılıkla Mücadele">
+    <meta property="og:description" content="Sadece kendinle yarışıyorsun. Başlamak için tıkla.">
+    <meta property="og:image" content="https://yakupakn.github.io/zinciri-kir/logo.jpg"> <meta property="og:type" content="website">
 
     <script>
     if ('serviceWorker' in navigator) {
@@ -57,60 +61,109 @@
         #offlineToast.show {
             top: 20px;
         }
+        html {
+            scroll-behavior: smooth;
+        }
+        .snap-section {
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+        }
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #68D391;
+
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #68D391;
+        }
+        #lockScreen {
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+        }
+        .snap-section { scroll-snap-align: start; scroll-snap-stop: always; }html.dark input:checked + label {
+            background-color: #312e81;
+            border-color: #6366f1;
+            color: #e0e7ff;
+        }
     </style>
 </head>
 <body class="bg-gray-100 min-h-screen flex items-center justify-center p-4 relative transition-colors duration-500">
+
+    <!-- Çevrimdışı Uyarısı -->
     <div id="offlineToast" class="fixed top-[-100px] left-1/2 transform -translate-x-1/2 z-[200] bg-red-600 text-white px-6 py-3 rounded-2xl shadow-2xl transition-all duration-500 flex items-center gap-3">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
         </svg>
         <span class="font-medium" data-i18n="offline_error">İnternet bağlantınızı kontrol edin.</span>
     </div>
-    
-    
-    <div class="absolute top-0 left-0 w-full p-4 flex justify-between items-center z-10">
-        <div class="relative group max-w-[140px]">
-            <div class="absolute inset-y-0 left-0 flex items-center pl-2 pointer-events-none">
-                <span class="text-lg">🌐</span>
-            </div>
-            <select id="languageSelect" onchange="loadLanguage(this.value)" 
-            class="appearance-none bg-white border border-gray-200 text-gray-700 text-xs font-bold py-2 pl-9 pr-6 rounded-lg shadow-sm hover:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer w-full">
-                <option value="tr">Türkçe</option>
-                <option value="en">English</option>
-                <option value="ku">Kurdî</option>
-                <option value="de">Deutsch</option>
-                <option value="fr">Français</option>
-                <option value="es">Español</option>
-                <option value="it">Italiano</option>
-                <option value="pt">Português</option>
-                <option value="ru">Русский</option>
-                <option value="cn">中文</option>
-                <option value="jp">日本語</option>
-                <option value="kr">한국어</option>
-                <option value="in">हिन्दी</option>
-                <option value="ir">فارسی</option>
-                <option value="sa">العربية</option>
-            </select>
-            <div class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
-                <svg class="w-3 h-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-            </div>
-        </div>
-        <div class="flex items-center gap-2">
-        
-        <button id="downloadBtn" onclick="handleDownload()" 
-                style="display: none;" 
-                class="bg-white p-2 rounded-full shadow text-gray-600 hover:text-indigo-600 hover:bg-gray-50 transition" 
-                title="Uygulamayı Yükle" data-i18n-title="download_button_title">
+
+    <div class="absolute top-0 left-0 w-full p-6 flex justify-between items-center z-10">
+        <button onclick="toggleModal('settingsModal')" class="bg-white dark:bg-gray-800 p-2 rounded-full shadow text-gray-600 dark:text-gray-300 hover:text-indigo-600 transition">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
         </button>
-
-            <button onclick="toggleModal('aboutModal')" class="bg-white p-2 rounded-full shadow text-gray-600 hover:text-indigo-600 hover:bg-gray-50 transition">
+        <div class="flex items-center gap-2">
+            <button id="downloadBtn" onclick="handleDownload()" style="display: none;" class="bg-white dark:bg-gray-800 p-2 rounded-full shadow text-gray-600 dark:text-gray-300 hover:text-indigo-600 hover:bg-gray-50 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+            </button>
+            <button onclick="toggleModal('aboutModal')" class="bg-white dark:bg-gray-800 p-2 rounded-full shadow text-gray-600 dark:text-gray-300 hover:text-indigo-600 hover:bg-gray-50 transition">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
             </button>
+        </div>
+    </div>
+
+    <!-- Ayarlar -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm transition-opacity">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden transform transition-all scale-100">
+            <div class="bg-indigo-600 p-4 flex justify-between items-center">
+                <h3 class="text-white text-lg font-bold" data-i18n="settings_title">Ayarlar</h3>
+                <button onclick="toggleModal('settingsModal')" class="text-white hover:bg-white/20 rounded-full p-1">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            
+            <div class="p-6 space-y-6">
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2" data-i18n="settings_lang">DİL / LANGUAGE</label>
+                    <select id="settingsLangSelect" onchange="loadLanguage(this.value)" class="w-full bg-gray-50 dark:bg-gray-700 text-gray-800 dark:text-white border border-gray-200 dark:border-gray-600 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="tr">Türkçe</option>
+                        <option value="en">English</option>
+                        <option value="ku">Kurdî</option>
+                        <option value="de">Deutsch</option>
+                        <option value="fr">Français</option>
+                        <option value="es">Español</option>
+                        <option value="it">Italiano</option>
+                        <option value="pt">Português</option>
+                        <option value="ru">Русский</option>
+                        <option value="cn">中文</option>
+                        <option value="jp">日本語</option>
+                        <option value="kr">한국어</option>
+                        <option value="in">हिन्दी</option>
+                        <option value="ir">فارسی</option>
+                        <option value="sa">العربية</option>
+                    </select>
+                </div>
+                <div class="border-t dark:border-gray-700 pt-4 mt-4">
+                    <div class="font-bold text-gray-800 dark:text-white mb-2" data-i18n="settings_data_title">Veri Yönetimi</div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="verileriYedekle()" class="flex items-center justify-center gap-2 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 font-bold py-2 rounded-xl text-xs hover:bg-blue-100 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            <span data-i18n="btn_backup">Yedeği İndir</span>
+                        </button>
+                        <label class="flex items-center justify-center gap-2 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 font-bold py-2 rounded-xl text-xs hover:bg-gray-200 transition cursor-pointer">
+                            <input type="file" id="backupFile" accept=".json" onchange="yedegiYukle(this)" class="hidden">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m-4 4v12"/></svg>
+                            <span data-i18n="btn_restore">Yedeği Yükle</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
     <div id="setupCard" class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden mt-10 transition-all duration-500">

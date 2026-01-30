@@ -46,5 +46,22 @@
   "calendar_legend_clean": "清醒",
   "calendar_legend_struggled": "挣扎",
   "calendar_legend_goal": "目标",
-  "close_button": "关闭"
-}  
+  "close_button": "关闭",
+  "offline_error": "请检查您的互联网连接。",
+  "wrapped_title": "你做到了！",
+  "wrapped_subtitle": "28 天旅程的总结",
+  "wrapped_tap_hint": "点击继续",
+  "wrapped_stat_title": "{addiction} 旅程完成。",
+  "wrapped_struggle_text": "你说 \"我做不到\" 的次数",
+  "wrapped_date_text": "你守信用的那天",
+  "wrapped_global_title": "留下你的印记",
+  "wrapped_global_desc_consent": "你要求被计数，我们把你加 +1 吗？",
+  "wrapped_global_desc_no_consent": "你想保持匿名，但这个胜利值得分享。要添加吗？",
+  "wrapped_global_yes": "是的，加入我",
+  "wrapped_global_no": "不，保持我私密",
+  "wrapped_back_home": "回到开始",
+  "settings_title": "设置",
+  "settings_lang": "语言",
+  "settings_dark_title": "深色主题",
+  "settings_dark_desc": "减轻眼睛疲劳"
+} 
