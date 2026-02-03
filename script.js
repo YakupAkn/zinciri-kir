@@ -1,6 +1,7 @@
 // --- AYARLAR VE SABİTLER ---
 const languages = ['tr', 'en', 'ku', 'sa', 'pt', 'kr', 'jp', 'it', 'ir', 'in', 'fr', 'cn', 'de', 'es'];
 const TARGET_DAYS = 28;
+let dailyTasksData = null; // Görevleri tutacak değişken
 
 const quotes = [
     "Şu an beynin seni kandırıyor. Bu sadece geçici bir kimyasal fırtına, birazdan dinecek.",
@@ -18,20 +19,48 @@ let startDate = null;
 let isCountDown = false;
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Load saved language or default to browser language or Turkish
     const savedLang = localStorage.getItem('zinciriKir_lang') || (navigator.language ? navigator.language.slice(0, 2) : 'tr') || 'tr';
     loadLanguage(savedLang);
-
-    // Initialize theme from localStorage (light/dark)
+    fetch('tasks.json')
+        .then(response => response.json())
+        .then(data => {
+            dailyTasksData = data;
+            if (localStorage.getItem('zinciriKir_startDate')) {
+                updateDailyTask();
+            }
+        })
+        .catch(err => console.error("Görevler yüklenemedi:", err));
     initTheme();
-
-    // If already started, show counter
     if (localStorage.getItem('zinciriKir_startDate')) {
         renderCounter();
     }
 });
 
-// THEME: apply and persist
+function updateDailyTask() {
+    if (!dailyTasksData || !localStorage.getItem('zinciriKir_startDate')) return;
+    const startDate = parseInt(localStorage.getItem('zinciriKir_startDate'));
+    const savedHabit = localStorage.getItem('zinciriKir_habit') || 'Genel';
+    const now = new Date().getTime();
+    const diffInMs = now - startDate;
+    const dayIndex = Math.floor(diffInMs / (1000 * 60 * 60 * 24)) + 1;
+    const taskCard = document.getElementById('dailyTaskCard');
+    const taskText = document.getElementById('dailyTaskText');
+    if (!taskCard || !taskText) return;
+    if (dayIndex > 28) {
+        taskCard.classList.add('hidden');
+        return;
+    }
+    let task = "Bugün serbest gün.";
+    if (dailyTasksData[savedHabit] && dailyTasksData[savedHabit][dayIndex]) {
+        task = dailyTasksData[savedHabit][dayIndex];
+    } 
+    else if (dailyTasksData["Genel"] && dailyTasksData["Genel"][dayIndex]) {
+        task = dailyTasksData["Genel"][dayIndex];
+    }
+    taskCard.classList.remove('hidden');
+    taskText.innerHTML = `<span class="text-indigo-600 font-bold mr-1">${dayIndex}. Gün:</span> ${task}`;
+}
+
 function applyTheme(theme) {
     const htmlEl = document.documentElement;
     const checkbox = document.getElementById('themeToggle');
@@ -105,14 +134,27 @@ function verileriKaydet() {
     if (!radioBtn) {
         alert((window.translations && window.translations['alert_select_reason']) || "Lütfen bir neden seçin.");
         return;
-
+    }
+    const habitBtn = document.querySelector('input[name="aliskanlik"]:checked');
+    const selectedHabit = habitBtn ? habitBtn.value : "Genel"; // Varsayılan değer
+    const timeInput = document.getElementById('startTime').value;
+    let finalStartDate;
+    if (timeInput) {
+        finalStartDate = new Date(timeInput).getTime();
+    } else {
+        finalStartDate = new Date().getTime();
+    }
+    if (finalStartDate > new Date().getTime()) {
+        alert("Gelecekte bir başlangıç tarihi seçemezsiniz!");
+        return;
     }
     const izinDurumu = document.getElementById('izinCheckbox').checked;
-    localStorage.setItem('zinciriKir_anonimIzin', izinDurumu);
     const selectedAddiction = radioBtn.value;
-    startDate = new Date().getTime();
-    localStorage.setItem('zinciriKir_startDate', startDate);
+    localStorage.setItem('zinciriKir_anonimIzin', izinDurumu);
+    localStorage.setItem('zinciriKir_startDate', finalStartDate); // Artık seçilen zamanı kaydediyor
     localStorage.setItem('zinciriKir_addiction', selectedAddiction);
+    localStorage.setItem('zinciriKir_habit', selectedHabit);
+    startDate = finalStartDate; 
     renderCounter();
 }
 
@@ -124,8 +166,6 @@ function renderCounter() {
     const counterScreen = document.getElementById('counterScreen');
     if (setupCard) setupCard.classList.add('hidden');
     if (counterScreen) counterScreen.classList.remove('hidden');
-
-    // Eğer daha önce bir interval varsa temizle (çifte çalışmayı engelle)
     if (updateInterval) clearInterval(updateInterval);
     updateDisplay();
     updateInterval = setInterval(updateDisplay, 1000);
@@ -135,25 +175,17 @@ function renderCounter() {
 function updateDisplay() {
     const now = new Date().getTime();
     const startStr = localStorage.getItem('zinciriKir_startDate');
-
-    // Veri yoksa veya hatalıysa çalışmayı durdur
     if (!startStr) return;
-
     const start = parseInt(startStr);
     const diffInMs = now - start;
     const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
-
     const mainCounter = document.getElementById('mainCounter');
     const counterLabel = document.getElementById('counterLabel');
     const title = document.getElementById('activeAddictionTitle');
     const t = window.translations || {};
-
-    // Başlık Güncelleme
     if (title) {
         title.innerText = localStorage.getItem('zinciriKir_addiction') || t['activeAddictionTitle'] || 'Bağımlılık';
     }
-
-    // Sayaç Rakamı Güncelleme
     if (mainCounter) {
         if (isCountDown) {
             const remaining = TARGET_DAYS - diffInDays;
@@ -164,13 +196,8 @@ function updateDisplay() {
             if (counterLabel) counterLabel.innerText = t['counter_days'] || 'GÜN OLDU';
         }
     }
-
-    // İlerleme Dairesi
     updateProgressCircle(diffInDays);
-
-    // Bitiş Kontrolü
     if (diffInDays >= TARGET_DAYS) {
-        // Interval'i burada durdurmak çakışmaları önler
         if (updateInterval) clearInterval(updateInterval);
         showCelebration();
     }
@@ -384,45 +411,43 @@ function renderCalendar() {
     const grid = document.getElementById('calendarGrid');
     const modal = document.getElementById('calendarModal');
     if (!grid || !modal) return;
-
     modal.classList.remove('hidden');
-    grid.innerHTML = ''; // Temizle
-
+    grid.innerHTML = '';
     const startDateMs = parseInt(localStorage.getItem('zinciriKir_startDate'));
     if (!startDateMs) {
         grid.innerHTML = '<p class="col-span-7 text-center text-gray-500">Henüz bir yolculuk başlamadı.</p>';
         return;
+    }const habitBadge = document.getElementById('targetHabitName');
+    const habitIcon = document.getElementById('targetHabitIcon');
+    const savedHabit = localStorage.getItem('zinciriKir_habit') || 'Yenilenme';
+    const habitIcons = {
+        'Kitap': '📚',
+        'Spor': '💪',
+        'Yürüyüş': '🚶‍♂️',
+        'Genel': '🌱',
+        'Yenilenme': '✨'
+    };
+    if(habitBadge && habitIcon) {
+        habitBadge.textContent = "HEDEF: " + savedHabit.toUpperCase();
+        habitIcon.textContent = habitIcons[savedHabit] || '🌱';
     }
-
     const startDate = new Date(startDateMs);
     const struggles = JSON.parse(localStorage.getItem('zinciriKir_struggles') || '[]');
     const now = new Date();
-
-    // Bugünün kaçıncı gün olduğunu hesapla
     const diffInMs = now - startDate;
     const currentDayIndex = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
-
-    // 28 Günü Döngüye Sok
     for (let i = 0; i < TARGET_DAYS; i++) {
-        // Bu kutucuğun temsil ettiği tarih
         const dayDate = new Date(startDateMs + (i * 24 * 60 * 60 * 1000));
         const dayDateStr = dayDate.toDateString();
         const isPast = i < currentDayIndex;
         const isToday = i === currentDayIndex;
-
         let cellClass = "aspect-square rounded-xl flex flex-col items-center justify-center text-sm font-bold transition-all border-2 ";
         let content = `<span class="text-xs opacity-50">G${i + 1}</span>`;
-
-        // --- RENKLENDİRME MANTIĞI ---
-
-        // 1. BAŞLANGIÇ GÜNÜ (Bayrak)
         if (i === 0) {
             cellClass += "bg-indigo-100 border-indigo-200 text-indigo-700";
             content = "🏁";
         }
-        // 2. BİTİŞ GÜNÜ (Kupa/Bayrak)
         else if (i === TARGET_DAYS - 1) {
-            // Eğer bitişe ulaşıldıysa parlak yap, yoksa soluk
             if (isPast || isToday) {
                 cellClass += "bg-gradient-to-br from-yellow-100 to-orange-100 border-orange-300 text-orange-600 shadow-md";
                 content = "🏆";
@@ -431,28 +456,22 @@ function renderCalendar() {
                 content = "🏁";
             }
         }
-        // 3. ZORLANILAN GÜNLER (Sarı - Yapamıyorum denilen günler)
         else if (struggles.includes(dayDateStr)) {
             cellClass += "bg-yellow-100 border-yellow-300 text-yellow-700 shadow-sm";
-            content = "⚠️"; // Veya ünlem, veya gün sayısı
+            content = "⚠️";
         }
-        // 4. BAŞARILI GEÇEN GÜNLER (Yeşil)
         else if (isPast) {
             cellClass += "bg-green-100 border-green-300 text-green-700 shadow-sm";
             content = "✓";
         }
-        // 5. BUGÜN (Mavi - Aktif)
         else if (isToday) {
             cellClass += "bg-blue-600 border-blue-600 text-white shadow-lg scale-110 ring-2 ring-blue-200";
             content = i + 1;
         }
-        // 6. GELECEK GÜNLER (Gri)
         else {
             cellClass += "bg-gray-50 border-gray-100 text-gray-300";
             content = i + 1;
         }
-
-        // HTML'i oluştur
         const cell = document.createElement('div');
         cell.className = cellClass;
         cell.innerHTML = content;
@@ -460,23 +479,16 @@ function renderCalendar() {
     }
 }
 
-
 async function showCelebration() {
     const highestId = window.setTimeout(() => {
         for (let i = highestId; i >= 0; i--) window.clearInterval(i);
     }, 0);
-
     const startDateMs = parseInt(localStorage.getItem('zinciriKir_startDate'));
     const struggles = JSON.parse(localStorage.getItem('zinciriKir_struggles') || '[]');
     const addiction = localStorage.getItem('zinciriKir_addiction') || 'Bağımlılık';
-    
-    // BAŞLANGIÇTAKİ İZNİ KONTROL ET
     const preConsent = localStorage.getItem('zinciriKir_anonimIzin') === 'true';
-    
     const startDate = new Date(startDateMs).toLocaleDateString('tr-TR');
     const struggleCount = struggles.length;
-
-    // Dinamik İçerik: İzin durumuna göre mesaj veya yükleme ekranı
     let statusMessageHTML = '';
     if (preConsent) {
         statusMessageHTML = `
@@ -493,16 +505,13 @@ async function showCelebration() {
             </div>
         `;
     }
-
     const wrapHTML = `
     <div id="wrappedOverlay" class="fixed inset-0 z-[100] bg-black text-white overflow-y-auto snap-y snap-mandatory scroll-smooth font-sans">
-        
         <section onclick="scrollToNext(1)" class="snap-section h-screen w-full flex flex-col items-center justify-center p-6 text-center bg-indigo-900 cursor-pointer">
             <h1 class="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-yellow-500 mb-4 uppercase">Başardın!</h1>
             <p class="text-xl text-indigo-200">28 Günlük Yolculuğun Özeti</p>
             <p class="mt-20 text-xs opacity-40 animate-bounce uppercase tracking-widest">Devam etmek için dokun</p>
         </section>
-
         <section id="scene-1" onclick="scrollToNext(2)" class="snap-section h-screen w-full flex flex-col items-center justify-center p-6 text-center bg-gray-900 cursor-pointer">
             <h2 class="text-2xl font-bold mb-8 text-blue-400">${addiction} Maceran Bitti.</h2>
             <div class="grid grid-cols-1 gap-6 w-full max-w-sm">
@@ -516,13 +525,10 @@ async function showCelebration() {
                 </div>
             </div>
         </section>
-
         <section id="scene-2" class="snap-section h-screen w-full flex flex-col items-center justify-center p-6 text-center bg-black">
             <div class="z-10 w-full max-w-md flex flex-col items-center">
-                <h2 class="text-4xl font-bold text-white mb-6">İzini Bırak</h2>
-                
+                <h2 class="text-4xl font-bold text-white mb-6">İzini Bırak</h2> 
                 ${statusMessageHTML}
-
                 <button onclick="sifirlaVeYenile()" class="w-full bg-indigo-600 text-white font-black py-4 rounded-xl shadow-[0_0_20px_rgba(79,70,229,0.5)] active:scale-95 transition-transform hover:bg-indigo-500">
                     YENİ BİR BAŞLANGIÇ YAP
                 </button>
@@ -533,15 +539,11 @@ async function showCelebration() {
 
     document.body.insertAdjacentHTML('beforeend', wrapHTML);
     document.body.style.overflow = 'hidden';
-
-    // OTOMATİK API ÇAĞRISI (Eğer izin varsa)
     if (preConsent && !localStorage.getItem('zinciriKir_gonderildi')) {
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxMvkCcUsmhyWqo-o5FYPuPZuPdEPInjD9FubThBGTj0d0CpXx_bDioWvg1aytcAcsJ/exec";
         try {
             const response = await fetch(GOOGLE_SCRIPT_URL + "?action=up");
             const data = await response.json();
-            
-            // Başarılı olursa UI'ı güncelle
             const statusEl = document.getElementById('globalStatus');
             if (statusEl) {
                 statusEl.classList.remove('animate-pulse');
@@ -571,6 +573,8 @@ function scrollToNext(sceneIndex) {
     }
 }
 
+
+// veri yedekleme ve geri yükleme
 function verileriYedekle() {
     const data = {
         startDate: localStorage.getItem('zinciriKir_startDate'),
@@ -580,13 +584,10 @@ function verileriYedekle() {
         lang: localStorage.getItem('zinciriKir_lang'),
         anonimIzin: localStorage.getItem('zinciriKir_anonimIzin') // İzni de yedekle
     };
-
-    // Eğer veri yoksa uyarı ver
     if (!data.startDate) {
         alert("Henüz yedeklenecek bir veri yok.");
         return;
     }
-
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data));
     const downloadAnchorNode = document.createElement('a');
     downloadAnchorNode.setAttribute("href", dataStr);
@@ -595,7 +596,6 @@ function verileriYedekle() {
     downloadAnchorNode.click();
     downloadAnchorNode.remove();
 }
-
 function yedegiYukle(input) {
     const file = input.files[0];
     if (!file) return;
@@ -604,15 +604,12 @@ function yedegiYukle(input) {
     reader.onload = function (e) {
         try {
             const data = JSON.parse(e.target.result);
-
-            // Verileri LocalStorage'a geri yükle
             if (data.startDate) localStorage.setItem('zinciriKir_startDate', data.startDate);
             if (data.addiction) localStorage.setItem('zinciriKir_addiction', data.addiction);
             if (data.struggles) localStorage.setItem('zinciriKir_struggles', data.struggles);
             if (data.theme) localStorage.setItem('zinciriKir_theme', data.theme);
             if (data.lang) localStorage.setItem('zinciriKir_lang', data.lang);
             if (data.anonimIzin) localStorage.setItem('zinciriKir_anonimIzin', data.anonimIzin);
-
             alert("Yedek başarıyla yüklendi! Sayfa yenileniyor...");
             location.reload();
         } catch (err) {
@@ -621,4 +618,9 @@ function yedegiYukle(input) {
         }
     };
     reader.readAsText(file);
+}
+function togglePrivacy() {
+    const title = document.getElementById('activeAddictionTitle');
+    title.classList.toggle('blur-md');
+    title.classList.toggle('select-none');
 }

@@ -1,5 +1,5 @@
-/* // TEST AŞAMASI: Çevrimdışı modu aktif etmek için bu bloğu kullanın
-const CACHE_NAME = 'zinciri-kir-v1';
+
+const CACHE_NAME = 'zinciri-kir-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -20,7 +20,9 @@ const ASSETS_TO_CACHE = [
   './lang/ku.json',
   './lang/pt.json',
   './lang/sa.json',
-  './lang/tr.json'
+  './lang/tr.json',
+  './tasks.json',
+  './logo.jpg'
 ];
 
 self.addEventListener('install', (event) => {
@@ -34,4 +36,3 @@ self.addEventListener('fetch', (event) => {
     caches.match(event.request).then((response) => response || fetch(event.request))
   );
 });
-*/
